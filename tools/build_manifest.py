@@ -39,8 +39,8 @@ def main() -> None:
         })
     payload = {
         'format': 'medikristal.delivery-manifest/2',
-        'document_version': '2.0',
-        'api_version': '2.0.0',
+        'document_version': '2.2',
+        'api_version': '2.2.0',
         'files': files,
     }
     (ROOT / 'manifest.json').write_text(json.dumps(payload, ensure_ascii=False, indent=2) + '\n')

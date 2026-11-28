@@ -14,6 +14,8 @@ Les identifiants `MK-SF` servent à ordonner les changements dans le dépôt act
 | **MK-SF-08** | MK-SF-04, contrat partenaire et droits | Connecteurs réseau et modes | MK-002, MK-013, MK-017, MK-023 · AT-002, 013, 017, 023 |
 | **MK-SF-09** | MK-SF-02 à MK-SF-08 selon le profil | Exploitation, restauration et régression de performance | MK-019, MK-020, MK-032 · AT-019, 020, 032 |
 
+Le [parcours synthétique unifié](LIVRAISON_UNIFIEE.md) démontre une tranche complète via un faux Orgo local. Les contrats partenaires et l’admission des protocoles réels restent des lots distincts.
+
 ## MK-SF-01 — Reproduire le socle
 
 - **Entrées** · Checkout propriétaire, SBOM, manifeste, verrou, procédure CI, archives fournies. Lire [l’audit](ETAT_2026-11-27.md).

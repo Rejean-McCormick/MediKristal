@@ -1,0 +1,14 @@
+.intake { max-width: 1000px; margin: 36px auto; display: grid; gap: 20px; }
+.intake [hidden] { display: none !important; }
+.intake h1, .intake h2 { margin-top: 0; }
+.intake .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); gap: 10px; }
+.intake .options button { text-align: left; }
+.intake button { min-height: 44px; }
+.intake button:focus-visible, .intake a:focus-visible, .top a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.intake .options button[aria-pressed="true"] { background: #183f50; color: #fff; border-color: #183f50; }
+.intake .actions, .intake nav { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.intake .actions { margin-top: 16px; }
+.intake .selected-list { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
+.intake .selected-list li, .intake .feedback { margin: 0; }
+.intake #aide-urgente a { display: inline-block; margin-inline-end: 12px; }
+.intake #aide-urgente:target { outline: 3px solid #ad452f; }

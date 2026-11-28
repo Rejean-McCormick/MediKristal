@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from sqlalchemy import delete, select
 
 from .db import Entity, InboxEvent, OutboxEvent, ReservationClaim, SessionLocal, utcnow
+from .episode_tasks import REQUESTED, acknowledge_simulated_task
 from .store import update_row
 from .util import digest, uuid4
 
@@ -13,14 +14,15 @@ from .util import digest, uuid4
 CONSUMER = "medikristal.local-domain-worker.v1"
 
 
-def _handle_local_event(_session, _row: OutboxEvent) -> None:
+def _handle_local_event(session, row: OutboxEvent) -> None:
     """Apply asynchronous local projections only.
 
     Mutations that must be atomic with an API command stay in that command transaction.
     External effects are never issued here without a configured adapter and durable command.
     The inbox still records every consumed event so replays are observable and deduplicated.
     """
-    return None
+    if row.event_type == REQUESTED:
+        acknowledge_simulated_task(session, row)
 
 
 def expire_holds_once(limit: int = 100) -> int:
@@ -97,15 +99,16 @@ def drain_once(limit: int = 100) -> int:
                     from sqlalchemy.dialects.sqlite import insert as dialect_insert
                 else:
                     raise RuntimeError(f"Unsupported inbox claim dialect: {dialect}")
-                result = session.execute(
+                claimed_id = session.execute(
                     dialect_insert(InboxEvent)
                     .values(**values)
                     .on_conflict_do_nothing(index_elements=["consumer", "event_id"])
-                )
+                    .returning(InboxEvent.id)
+                ).scalar_one_or_none()
                 # The claim and local effect share the outer transaction. If the effect
                 # raises, both roll back; if another worker already owns the claim, this
                 # worker skips the effect without poisoning its transaction.
-                if result.rowcount == 1:
+                if claimed_id is not None:
                     _handle_local_event(session, row)
             row.delivered = True
             processed += 1

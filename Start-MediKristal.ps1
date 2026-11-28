@@ -3,6 +3,8 @@
 param(
     [ValidateRange(1024, 65535)]
     [int]$Port = 8001,
+    [ValidatePattern('^[a-z0-9][a-z0-9_-]+$')]
+    [string]$ProjectName = 'medikristal-v2',
     [string]$PublicIndex,
     [switch]$NoBrowser
 )
@@ -45,7 +47,7 @@ if ($PublicIndex) {
 }
 $override = Join-Path $state 'local.compose.yml'
 [IO.File]::WriteAllLines($override, $yaml)
-$compose = @('compose', '--project-name', 'medikristal-v2', '--env-file', $envFile,
+$compose = @('compose', '--project-name', $ProjectName, '--env-file', $envFile,
              '-f', (Join-Path $deploy 'docker-compose.yml'), '-f', $override)
 $previousPort = $env:MEDIKRISTAL_PORT
 try {

@@ -122,16 +122,16 @@
         "pkg:pypi/jsonschema@4.26.0",
         "pkg:pypi/psycopg@3.3.6"
       ],
-      "ref": "pkg:pypi/medikristal@2.0.0"
+      "ref": "pkg:pypi/medikristal@2.2.0"
     }
   ],
   "metadata": {
     "component": {
-      "bom-ref": "pkg:pypi/medikristal@2.0.0",
+      "bom-ref": "pkg:pypi/medikristal@2.2.0",
       "name": "medikristal",
-      "purl": "pkg:pypi/medikristal@2.0.0",
+      "purl": "pkg:pypi/medikristal@2.2.0",
       "type": "application",
-      "version": "2.0.0"
+      "version": "2.2.0"
     },
     "properties": [
       {
@@ -144,7 +144,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:199b26c4-5266-5e5b-b708-0a5d40f0848d",
+  "serialNumber": "urn:uuid:96652dfe-33a6-56f5-8bb8-75d53fbc6e13",
   "specVersion": "1.5",
   "version": 1
 }

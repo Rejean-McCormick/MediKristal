@@ -5,6 +5,8 @@ terminology index enters this model.
 """
 from __future__ import annotations
 
+from copy import deepcopy
+
 from .planning import BranchCost, expected_cost
 from .util import digest
 
@@ -48,6 +50,16 @@ DEMO_PACKAGE = {
                                  "unusable": 5, "not_performed": 0}},
 }
 DEMO_PACKAGE_REF = digest(DEMO_PACKAGE)
+UNIFIED_PACKAGE = deepcopy(DEMO_PACKAGE)
+UNIFIED_PACKAGE["procedure"].update(
+    id="episode-demo-unifie", version="1", source="Protocole du parcours unifié fictif",
+)
+UNIFIED_PACKAGE["questions"] = {
+    "alarm": "Le scénario comporte-t-il un signal prioritaire ?",
+    "discomfort": "Le signe fictif A est-il présent ?",
+    "itch": "Le signe fictif B est-il présent ?",
+}
+UNIFIED_PACKAGE_REF = digest(UNIFIED_PACKAGE)
 DEFAULT_RESOURCES = {
     "screen": {"minutes": 10, "cost_minor": 1500, "capacity": 2},
     "confirm": {"minutes": 40, "cost_minor": 18000, "capacity": 1},
@@ -60,9 +72,15 @@ def assessment(observations: dict, results: dict, package: dict = DEMO_PACKAGE) 
         return {"phase": "urgent", "next": "Passer à la prise en charge du scénario urgent.",
                 "reason": "Le signal d’urgence du protocole de démonstration est présent.",
                 "hypothesis": None, "review_kind": "urgent"}
-    for code in OBSERVATIONS:
+    questions = package.get("questions")
+    for code in questions or OBSERVATIONS:
+        if questions and observations.get(code) == "unknown":
+            return {"phase": "review", "next": "Examiner la réponse incertaine.",
+                    "reason": "Le protocole fictif prévoit une reprise pour cette réponse.",
+                    "hypothesis": None, "review_kind": "unresolved"}
         if observations.get(code) not in {"present", "absent"}:
-            return {"phase": "collect", "next": f"Préciser « {OBSERVATIONS[code]} »",
+            prompt = questions[code] if questions else f"Préciser « {OBSERVATIONS[code]} »"
+            return {"phase": "collect", "next": prompt,
                     "reason": "Cette information complète le scénario avant toute demande.",
                     "observation": code, "hypothesis": None}
     if observations["discomfort"] == "absent" and observations["itch"] == "absent":

@@ -17,9 +17,10 @@ from .config import load_settings
 from .db import Entity, EpisodeAnalysis, ExternalVersion, ReservationClaim, get_session, utcnow
 from .episode_catalog import public_lookup
 from .episode_rules import DEMO_PACKAGE, DEMO_PACKAGE_REF, DEFAULT_RESOURCES, OBSERVATIONS, RESULTS, TESTS, assessment, plans
+from .episode_tasks import REQUESTED
 from .errors import DomainError
 from .security import AuthContext, auth_context
-from .store import audit, create_entity, emit_event, enforce_match, expected_revision, get_row, grant_case_access, idempotent, list_entities, register_external_version, update_row
+from .store import audit, create_entity, emit_event, enforce_match, expected_revision, get_row, grant_case_access, idempotent, list_entities, register_external_version, require_case_access, update_row
 from .util import digest, now_iso, uuid4
 
 routes = APIRouter(prefix="/api/v2")
@@ -101,6 +102,16 @@ def require(ctx: AuthContext, permission: str) -> None:
         raise DomainError("permission_denied", 403, "Votre rôle ne permet pas cette action.")
 
 
+def workflow_row(db: Session, ctx: AuthContext, episode_id: str, *, for_update: bool = False) -> Entity:
+    query = select(Entity).where(Entity.id == episode_id, Entity.tenant_id == ctx.tenant_id,
+                                 Entity.kind.in_(("Episode", "EpisodeIntake")))
+    row = db.scalar(query.with_for_update() if for_update else query)
+    if row is None or (row.kind == "EpisodeIntake" and not row.data.get("unified_simulation")):
+        raise DomainError("not_found", 404, "Parcours indisponible pour ce recueil.")
+    require_case_access(db, ctx, row.id)
+    return row
+
+
 def conflict(detail: str) -> DomainError:
     return DomainError("episode_conflict", 409, detail)
 
@@ -153,12 +164,12 @@ def release_claim(db: Session, ctx: AuthContext, order_id: str) -> None:
 
 
 def state_of(db: Session, ctx: AuthContext, episode: dict, *, lock_resources: bool = False) -> dict:
-    resources = resource_view(db, ctx, lock=lock_resources)
+    options = []
     assessment_now = episode["assessment"]
-    remaining = max(0.0, (datetime.fromisoformat(episode["deadline"]) - utcnow()).total_seconds() / 60)
-    options = [] if episode["order"] else plans(
-        assessment_now, episode["results"], resources, remaining, episode["package"],
-    )
+    if not episode["order"] and episode["status"] == "open" and assessment_now["phase"] == "investigate":
+        remaining = max(0.0, (datetime.fromisoformat(episode["deadline"]) - utcnow()).total_seconds() / 60)
+        options = plans(assessment_now, episode["results"], resource_view(db, ctx, lock=lock_resources),
+                        remaining, episode["package"])
     return {
         **{key: value for key, value in episode.items() if key not in {"package", "decision", "access_owner", "outcome", "prediction"}},
         "decision": episode["decision"], "choices": options,
@@ -191,8 +202,8 @@ def changed(db: Session, ctx: AuthContext, request: Request, row: Entity, event:
                  "episode.statistics.consent"}:
         project_analysis(db, ctx, data)
     corr = request.state.correlation_id
-    emit_event(db, ctx, event, "Episode", row.id, row.revision, corr, {"episode_id": row.id})
-    audit(db, ctx, event, corr, target_kind="Episode", target_id=row.id)
+    emit_event(db, ctx, event, row.kind, row.id, row.revision, corr, {"episode_id": row.id})
+    audit(db, ctx, event, corr, target_kind=row.kind, target_id=row.id)
     return data
 
 
@@ -205,7 +216,7 @@ def command(db: Session, ctx: AuthContext, key: str, name: str, body: dict, run)
 
 @routes.get("/openapi.json", include_in_schema=False)
 def episode_schema():
-    return get_openapi(title="MediKristal — Épisodes", version="2.0.0", routes=routes.routes)
+    return get_openapi(title="MediKristal — Épisodes", version="2.2.0", routes=routes.routes)
 
 
 @routes.get("/catalog")
@@ -246,7 +257,7 @@ def start(body: Start, ctx: Context, db: Database, key: WriteKey, request: Reque
 @routes.get("/episodes/{episode_id}")
 def episode(episode_id: UUID, ctx: Context, db: Database):
     require(ctx, "read")
-    row = get_row(db, ctx, "Episode", str(episode_id))
+    row = workflow_row(db, ctx, str(episode_id))
     return ORJSONResponse(state_of(db, ctx, row.data), headers={"ETag": f'"{row.revision}"'})
 
 
@@ -254,7 +265,7 @@ def episode(episode_id: UUID, ctx: Context, db: Database):
 def episode_projection(episode_id: UUID, ctx: Context, db: Database):
     require(ctx, "read")
     require(ctx, "export")
-    row = get_row(db, ctx, "Episode", str(episode_id))
+    row = workflow_row(db, ctx, str(episode_id))
     data = row.data
     projection = {
         "format": "medikristal.episode-projection/1",
@@ -277,12 +288,12 @@ def episode_command(episode_id: UUID, ctx: Context, db: Database, key: str, matc
     require(ctx, permission)
 
     def run():
-        row = get_row(db, ctx, "Episode", str(episode_id), for_update=True)
+        row = workflow_row(db, ctx, str(episode_id), for_update=True)
         enforce_match(row, match)
         data = apply(row)
         return state_of(db, ctx, data), 200, str(data["revision"])
 
-    return command(db, ctx, key, name, {"episode": str(episode_id), "body": body.model_dump()}, run)
+    return command(db, ctx, key, name, {"episode": str(episode_id), "revision": match, "body": body.model_dump()}, run)
 
 
 @routes.post("/episodes/{episode_id}/observations")
@@ -292,6 +303,10 @@ def collect(episode_id: UUID, body: Observations, request: Request, ctx: Context
         data = row.data
         if data["status"] != "open":
             raise conflict("Cet épisode est clôturé.")
+        if data.get("unified_simulation"):
+            question = data["assessment"].get("observation")
+            if data["order"] or not question or set(body.values) != {question}:
+                raise conflict("La question active a changé.")
         values = {**data["observations"], **body.values}
         authors = {**data.get("observation_sources", {}), **{
             code: {"principal": ctx.principal_id, "recorded_at": now_iso(),
@@ -344,10 +359,36 @@ def order(episode_id: UUID, body: Order, request: Request, ctx: Context,
         if prediction is None and estimate is not None:
             prediction = {**estimate, "episode_revision": row.revision, "recorded_at": now_iso(),
                           "model_ref": row.data["package_ref"], "observer": ctx.principal_id}
+        if row.data.get("unified_simulation"):
+            data = changed(db, ctx, request, row, "episode.order.queued", prediction=prediction,
+                           order={"id": lab["id"], "test": body.test, "label": TESTS[body.test],
+                                  "status": "waiting", "task_status": "queued"})
+            emit_event(db, ctx, REQUESTED, row.kind, row.id, row.revision,
+                       request.state.correlation_id, {"order_id": lab["id"]})
+            return data
         return changed(db, ctx, request, row, "episode.order.accepted_by_simulator",
                        prediction=prediction, order={"id": lab["id"], "test": body.test, "label": TESTS[body.test], "status": "waiting"})
 
     return episode_command(episode_id, ctx, db, key, match, "order", "order", body, apply)
+
+
+@routes.post("/episodes/{episode_id}/orders/{order_id}/task-completed")
+def complete_task(episode_id: UUID, order_id: UUID, request: Request, ctx: Context,
+                  db: Database, key: WriteKey, match: Match):
+    def apply(row):
+        pending = row.data.get("order")
+        if not row.data.get("unified_simulation") or not pending or pending["id"] != str(order_id):
+            raise conflict("La tâche de simulation est indisponible.")
+        if pending.get("task_status") != "accepted":
+            raise conflict("La tâche doit d’abord être confirmée par le simulateur.")
+        lab = get_row(db, ctx, "EpisodeLab", str(order_id), for_update=True)
+        if lab.parent_id != row.id:
+            raise DomainError("not_found", 404, "Demande introuvable dans cet épisode.")
+        update_row(lab, task_status="completed", completed_at=now_iso())
+        return changed(db, ctx, request, row, "episode.task.completed",
+                       order={**pending, "task_status": "completed"})
+
+    return episode_command(episode_id, ctx, db, key, match, "lab", f"task.complete.{order_id}", Input(), apply)
 
 
 @routes.post("/episodes/{episode_id}/orders/{order_id}/result")
@@ -356,7 +397,7 @@ def lab_result(episode_id: UUID, order_id: UUID, body: LabResult, request: Reque
     require(ctx, "lab")
 
     def run():
-        row = get_row(db, ctx, "Episode", str(episode_id), for_update=True)
+        row = workflow_row(db, ctx, str(episode_id), for_update=True)
         lab = get_row(db, ctx, "EpisodeLab", str(order_id), for_update=True)
         if lab.parent_id != row.id:
             raise DomainError("not_found", 404, "Demande introuvable dans cet épisode.")
@@ -373,6 +414,8 @@ def lab_result(episode_id: UUID, order_id: UUID, body: LabResult, request: Reque
         if lab.data["status"] == "cancelled":
             raise conflict("Cette demande a été annulée par le laboratoire simulé.")
         enforce_match(row, match)
+        if row.data.get("unified_simulation") and lab.data.get("task_status") != "completed":
+            raise conflict("Terminez la tâche simulée avant de transmettre son résultat.")
         if body.version != lab.data["result_version"] + 1:
             raise conflict("La version précédente du résultat doit être reçue d’abord.")
         if row.data["order"] and row.data["order"]["id"] != lab.id:
@@ -388,6 +431,8 @@ def lab_result(episode_id: UUID, order_id: UUID, body: LabResult, request: Reque
         history = {**row.data.get("reported_orders", {}), lab.id: {
             "id": lab.id, "label": TESTS[lab.data["test"]], "value": body.value,
             "result_version": body.version, "reported_at": now_iso(),
+            "origin": "simulated_laboratory", "reported_by": ctx.principal_id,
+            **({"task_receipt": lab.data["task_receipt"]} if lab.data.get("task_receipt") else {}),
         }}
         data = changed(db, ctx, request, row, "episode.result.received", order=active_order,
                        results=results, reported_orders=history, status="open",

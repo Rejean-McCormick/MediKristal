@@ -9,6 +9,7 @@ const reviewLabels = {
   confirmed: "Syndrome fictif A retenu", excluded: "Syndrome fictif A écarté",
   no_indication: "Aucune indication dans ce scénario"
 };
+const taskLabels = {queued: "Demande en file", accepted: "Tâche acceptée", completed: "Tâche terminée"};
 const money = new Intl.NumberFormat("fr-CA", {style: "currency", currency: "CAD"});
 let catalog;
 let active;
@@ -91,7 +92,7 @@ function renderEpisode() {
       · ${choice.expected_cost_minor === null ? "Coût inconnu" : money.format(choice.expected_cost_minor / 100)}
       ${choice.conditional ? " en moyenne" : ""}</p>
     ${choice.reason ? `<p class="meta">${h(choice.reason)}</p>` : ""}
-    ${permissions.order && choice.available ? `<button class="${i === 0 ? "primary" : ""}" type="button" data-order="${h(choice.test)}">Demander ${h(testNames[choice.test])}</button>` : ""}
+    ${permissions.order && choice.available ? `<button class="${i === 0 ? "primary" : ""}" type="button" data-order="${h(choice.test)}">${a.unified_simulation ? "Autoriser " : "Demander "}${h(testNames[choice.test])}</button>` : ""}
     </div>`).join("");
   const resultHistory = Object.values(a.reported_orders || {}).map(item => `<li>${h(item.label)} ·
     <strong>${h(catalog.results[item.value])}</strong>${item.result_version > 1 ? " · corrigé" : ""}
@@ -102,30 +103,44 @@ function renderEpisode() {
   const blocked = a.choices.length > 0 && !a.choices.some((option) => option.available);
   const showDecision = canAccept || blocked || phase.phase === "urgent" || phase.phase === "review";
   const plansPanel = open && candidates ? `<section class="panel"><h3>Examens possibles</h3>${candidates}</section>` : "";
+  const taskStatus = a.order?.task_status;
+  const currentQuestion = a.unified_simulation && open && !a.order && phase.phase === "collect" && permissions.collect;
+  const questionBox = currentQuestion ? `<section class="panel"><div class="actions" aria-label="Répondre">
+    <button type="button" data-answer="present">Oui</button>
+    <button type="button" data-answer="absent">Non</button>
+    <button type="button" data-answer="unknown">Je ne sais pas</button></div></section>` : "";
+  const tracking = a.unified_simulation && taskStatus ? `<p><strong>Orgo simulé · ${h(taskLabels[taskStatus])}</strong></p>
+    ${taskStatus === "queued" ? '<button type="button" id="reload-episode">Actualiser l’état</button>' : ""}
+    ${taskStatus === "accepted" && permissions.lab ? '<button type="button" id="complete-task">Marquer la tâche simulée terminée</button>' : ""}
+    ${taskStatus === "completed" ? "<p>Le résultat doit encore être transmis par le laboratoire simulé.</p>" : ""}` : "";
   screen.innerHTML = `<h2 id="screen-heading">${h(a.title)}</h2>
+    ${a.unified_simulation ? `<p><a href="/episodes?recueil=${h(a.id)}">Revenir au dossier d’épisode privé</a></p>
+      <p class="meta">Simulation. Les motifs du recueil restent distincts des signes fictifs.</p>` : ""}
     <section class="next ${phase.phase === "urgent" ? "urgent" : ""}" aria-live="polite">
-      <h3>${open ? h(phase.phase === "urgent" ? phase.next : a.order ? "Résultat en attente" : blocked ? "Revoir les options avec l’équipe." : phase.next) : "Épisode clôturé"}</h3>
-      <p>${h(open && a.order && phase.phase !== "urgent" ? a.order.label + " · demande acceptée par le laboratoire simulé." : phase.reason)}</p>
+      <h3>${open ? h(phase.phase === "urgent" ? phase.next : a.order ? (taskStatus === "queued" ? "Demande en attente de réception" : "Résultat en attente") : blocked ? "Revoir les options avec l’équipe." : phase.next) : "Épisode clôturé"}</h3>
+      <p>${h(open && a.order && phase.phase !== "urgent" ? (a.unified_simulation ? a.order.label : a.order.label + " · demande acceptée par le laboratoire simulé.") : phase.reason)}</p>
       ${phase.hypothesis ? `<p><strong>${h(phase.hypothesis)}</strong></p>` : ""}
       ${phase.estimate ? `<p class="meta">Estimation du scénario · ${phase.estimate.value_percent} %</p>` : ""}
       ${open && phase.review_kind === "confirmed" ? "<p>Proposition du scénario : suivi fictif A.</p>" : ""}
       ${a.decision_needs_review ? "<p><strong>Le résultat a changé depuis la décision signée.</strong></p>" : ""}
     </section>
     <div class="grid"><div>
+      ${questionBox}
       ${plansPanel}
-      <section class="panel"><h3>Observations</h3>
+      ${a.unified_simulation ? "" : `<section class="panel"><h3>Observations</h3>
       ${open && permissions.collect ? `<form id="observations" class="fields">
         ${Object.entries(catalog.observations).map(([code, name]) =>
           `<label>${h(name)}${select(code, labels, a.observations[code] || "not_assessed")}</label>`).join("")}
         <button class="primary">Enregistrer les observations</button></form>`
         : `<ul class="rows">${Object.entries(a.observations).map(([code, value]) =>
           `<li>${h(catalog.observations[code])} · ${h(labels[value])}</li>`).join("")}</ul>`}
-      </section>
+      </section>`}
       ${resultHistory || a.order ? `<section class="panel"><h3>Résultats</h3><ul class="rows">${resultHistory}</ul>
+        ${tracking}
         ${a.order && permissions.order ? `<details class="no-print"><summary>Annuler la demande</summary>
         <form class="cancel fields" data-id="${h(a.order.id)}"><label>Motif<input name="reason" maxlength="300" required></label>
         <button>Annuler l’examen</button></form></details>` : ""}
-        ${a.order && permissions.lab ? `<details class="no-print"><summary>Laboratoire simulé</summary>
+        ${a.order && permissions.lab && (!a.unified_simulation || taskStatus === "completed") ? `<details class="no-print"><summary>Laboratoire simulé</summary>
         <form class="lab fields" data-id="${h(a.order.id)}" data-version="1">
           <label>Résultat ${h(resultNames[a.order.test])}${select("value", catalog.results, "positive")}</label>
           <button class="primary">Transmettre le résultat</button>
@@ -158,7 +173,7 @@ async function openEpisode(id) {
   const next = await api(`/episodes/${id}`);
   view = "episode";
   active = next;
-  history.replaceState(null, "", `/episodes#${id}`);
+  history.replaceState(null, "", `/episodes?atelier=1#${id}`);
   renderEpisode();
 }
 
@@ -212,7 +227,7 @@ document.addEventListener("click", async (event) => {
   if (!target || writing) return;
   try {
     if (target.id === "home") {
-      history.replaceState(null, "", "/episodes");
+      history.replaceState(null, "", "/episodes?atelier=1");
       await home();
     } else if (target.id === "references") {
       notify();
@@ -223,6 +238,19 @@ document.addEventListener("click", async (event) => {
     } else if (target.id === "operations") {
       notify();
       await operations();
+    } else if (target.id === "reload-episode") {
+      await openEpisode(active.id);
+    } else if (target.id === "complete-task") {
+      writing = true;
+      active = await api(`/episodes/${active.id}/orders/${active.order.id}/task-completed`, "POST", undefined, active.revision);
+      renderEpisode();
+      notify("Tâche simulée terminée. Le résultat est toujours attendu.");
+    } else if (target.dataset.answer) {
+      writing = true;
+      const values = {[active.assessment.observation]: target.dataset.answer};
+      active = await api(`/episodes/${active.id}/observations`, "POST", {values}, active.revision);
+      renderEpisode();
+      notify("Réponse enregistrée.");
     } else if (target.id === "print") {
       window.print();
     } else if (target.dataset.open) {
@@ -233,7 +261,7 @@ document.addEventListener("click", async (event) => {
       target.disabled = true;
       active = await api(`/episodes/${active.id}/orders`, "POST", {test: target.dataset.order}, active.revision);
       renderEpisode();
-      notify("Demande transmise au laboratoire simulé.");
+      notify(active.unified_simulation ? "Demande enregistrée dans la file." : "Demande transmise au laboratoire simulé.");
     }
   } catch (error) {
     errorHandler(error);

@@ -1,0 +1,191 @@
+{
+  "format": "medikristal.episode-routing/1",
+  "namespace": "urn:medikristal:synthetic",
+  "procedure": {
+    "id": "hospital-ops-demo",
+    "version": "2",
+    "deadline_minutes": 60,
+    "source": "Parcours de simulation versionné",
+    "coverage": "Atelier fictif",
+    "documentary_reference": {
+      "state_ref": "urn:kristal:state:hospital-ops",
+      "state_commitment": "sha256:b63ef283d0df19b53478ca065d7d1f73619ce843fbcb140a57ca8bf1768ac3cc",
+      "pathway_id": "triage-quebec",
+      "source_url": "https://www.oiiq.org/documents/20147/237836/2510-triage-urgence-lignes-directrices-web.pdf",
+      "label": "Hospital Ops · Triage à l’urgence au Québec · Motif et priorité"
+    }
+  },
+  "model": {
+    "id": "synthetic-routing-cost",
+    "version": "1",
+    "source": "Hypothèses de coût de la simulation",
+    "branch_weights": {
+      "positive": 20,
+      "negative": 70,
+      "indeterminate": 5,
+      "unusable": 5,
+      "not_performed": 0
+    }
+  },
+  "reasons": {
+    "general": {
+      "label": "Inconfort général",
+      "entry": "discomfort"
+    },
+    "skin": {
+      "label": "Démangeaisons",
+      "entry": "itch"
+    },
+    "other": {
+      "label": "Autre motif",
+      "entry": "out_of_scope"
+    }
+  },
+  "entry": "alarm",
+  "missing_reason": "out_of_scope",
+  "nodes": {
+    "alarm": {
+      "kind": "observation",
+      "code": "alarm",
+      "question": "Le scénario signale-t-il une urgence ?",
+      "reason": "Cette réponse fixe la priorité avant les questions propres au motif.",
+      "branches": {
+        "present": "urgent",
+        "absent": "by_reason",
+        "unknown": "unresolved"
+      }
+    },
+    "by_reason": {
+      "kind": "reason"
+    },
+    "discomfort": {
+      "kind": "observation",
+      "code": "discomfort",
+      "question": "L’inconfort général est-il présent ?",
+      "reason": "La réponse change la suite du parcours d’inconfort.",
+      "branches": {
+        "present": "confirmation",
+        "absent": "no_indication",
+        "unknown": "unresolved"
+      }
+    },
+    "itch": {
+      "kind": "observation",
+      "code": "itch",
+      "question": "Les démangeaisons sont-elles présentes ?",
+      "reason": "La réponse change la suite du parcours de démangeaisons.",
+      "branches": {
+        "present": "confirmation",
+        "absent": "no_indication",
+        "unknown": "unresolved"
+      }
+    },
+    "confirmation": {
+      "kind": "result",
+      "test": "confirm",
+      "missing": "direct_result",
+      "branches": {
+        "negative": "excluded",
+        "positive": "confirmed"
+      },
+      "fallback": "unresolved"
+    },
+    "direct_result": {
+      "kind": "result",
+      "test": "direct",
+      "missing": "screen_result",
+      "branches": {
+        "negative": "excluded",
+        "positive": "confirmed"
+      },
+      "fallback": "unresolved"
+    },
+    "screen_result": {
+      "kind": "result",
+      "test": "screen",
+      "missing": "investigate",
+      "branches": {
+        "negative": "excluded"
+      },
+      "fallback": "followup"
+    },
+    "investigate": {
+      "kind": "outcome",
+      "phase": "investigate",
+      "next": "Choisir le prochain examen.",
+      "reason": "Les réponses du parcours permettent de comparer les examens simulés.",
+      "options": [
+        {
+          "test": "screen",
+          "confirmation": true
+        },
+        {
+          "test": "direct",
+          "confirmation": false
+        }
+      ],
+      "hypothesis": "Syndrome fictif A à vérifier"
+    },
+    "followup": {
+      "kind": "outcome",
+      "phase": "investigate",
+      "next": "Comparer les options de confirmation.",
+      "reason": "Le résultat du test rapide appelle une vérification supplémentaire dans ce scénario.",
+      "options": [
+        {
+          "test": "confirm",
+          "confirmation": false
+        },
+        {
+          "test": "direct",
+          "confirmation": false
+        }
+      ],
+      "hypothesis": "Syndrome fictif A à vérifier"
+    },
+    "urgent": {
+      "kind": "outcome",
+      "phase": "urgent",
+      "next": "Passer à la prise en charge du scénario urgent.",
+      "reason": "Le signal d’urgence de la simulation est présent.",
+      "review_kind": "urgent"
+    },
+    "out_of_scope": {
+      "kind": "outcome",
+      "phase": "review",
+      "next": "Transférer l’épisode pour revue.",
+      "reason": "L’atelier ne propose pas de parcours pour ce motif.",
+      "review_kind": "unresolved"
+    },
+    "unresolved": {
+      "kind": "outcome",
+      "phase": "review",
+      "next": "Transmettre les éléments à l’équipe pour revue.",
+      "reason": "Une réponse incertaine ou un résultat inexploitable empêche de poursuivre le scénario.",
+      "review_kind": "unresolved"
+    },
+    "no_indication": {
+      "kind": "outcome",
+      "phase": "review",
+      "next": "Confirmer la fin du scénario.",
+      "reason": "L’observation liée au motif est absente dans cette simulation.",
+      "review_kind": "no_indication"
+    },
+    "confirmed": {
+      "kind": "outcome",
+      "phase": "review",
+      "next": "Examiner la décision et la signer.",
+      "reason": "L’examen est positif selon le scénario.",
+      "review_kind": "confirmed",
+      "hypothesis": "Syndrome fictif A"
+    },
+    "excluded": {
+      "kind": "outcome",
+      "phase": "review",
+      "next": "Examiner la décision et la signer.",
+      "reason": "L’examen est négatif selon le scénario.",
+      "review_kind": "excluded",
+      "hypothesis": "Syndrome fictif A écarté"
+    }
+  }
+}

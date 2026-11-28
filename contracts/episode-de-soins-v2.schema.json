@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:medikristal:schema:episode-de-soins:2.0",
+  "title": "Projection privée d’un recueil et de son parcours unifié",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "visibility", "recipe", "primary_arketype", "supporting_arketypes", "episode", "observations", "timeline", "handoff", "workflow", "digest"],
+  "properties": {
+    "format": {"const": "medikristal.episode-de-soins/2.0"},
+    "visibility": {"const": "restricted"},
+    "recipe": {"const": "dossier-medical"},
+    "primary_arketype": {"const": "ARK-19"},
+    "supporting_arketypes": {"const": ["ARK-11", "ARK-08"]},
+    "episode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "revision", "catalog_version"],
+      "properties": {"id": {"type": "string", "format": "uuid"}, "revision": {"type": "integer", "minimum": 1}, "catalog_version": {"type": "string"}}
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "kind", "catalog_version", "recorded_at", "from_revision", "source", "reporter_role"],
+        "properties": {"id": {"type": ["string", "null"]}, "label": {"type": "string"},
+          "kind": {"enum": ["reported_motif", "unspecified"]}, "recorded_at": {"type": "string", "format": "date-time"},
+          "from_revision": {"type": "integer", "minimum": 1}, "source": {"const": "intake_report"},
+          "reporter_role": {"const": "intake_author"}, "catalog_version": {"type": "string"}}
+      }
+    },
+    "timeline": {"type": "array", "minItems": 1, "items": {"type": "object",
+      "required": ["revision","recorded_at","motifs_added","motifs_removed","handoff_status"]}},
+    "handoff": {"type": "object", "required": ["status","submitted_at","received_at","claimed_at"],
+      "properties": {"status": {"enum": ["draft","submitted","received","claimed"]}}},
+    "workflow": {"type": "object",
+      "required": ["status","mode","protocol_ref","answers","answer_sources","current_order","results","assessment","decision","review_required"],
+      "properties": {
+        "status": {"enum": ["not_assessed","open","closed"]}, "mode": {"enum": [null,"synthetic"]},
+        "protocol_ref": {"type": ["string","null"]}, "answers": {"type": "object"},
+        "answer_sources": {"type": "object"}, "current_order": {"type": ["object","null"]},
+        "results": {"type": "array"}, "assessment": {"type": ["null","object"]},
+        "decision": {"type": ["null","object"]}, "review_required": {"type": "boolean"}
+      }
+    },
+    "digest": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"}
+  }
+}

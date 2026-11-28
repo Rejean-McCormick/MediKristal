@@ -39,3 +39,7 @@ details { margin-top: .85rem; }
 summary { cursor: pointer; }
 @media (max-width: 690px) { .grid { display: block; } }
 @media print { .top, nav, form, button, .feedback, .no-print, details { display: none !important; } body { background: white; } }
+.intake-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .65rem; margin: 1rem 0; }
+.intake-options button { min-height: 44px; text-align: left; }
+.intake-options button[aria-pressed="true"] { background: #0a6154; color: white; }
+.intake-selection { padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: .45rem; }

@@ -4,6 +4,8 @@
 
 La [documentation du système final](SYSTEME_FINAL.md) présente l’architecture cible, les parcours, les choix d’optimisation et les preuves attendues. L’[état observé du 27 novembre 2026](ETAT_2026-11-27.md) précise ce que la capture permet de vérifier. Les chapitres ci-dessous détaillent les exigences, et le dossier `contracts/` contient les contrats de la version livrée.
 
+[Parcours unifié et mise en service locale](LIVRAISON_UNIFIEE.md) couvre le nouvel accueil, les questions fictives, la tâche et les résultats dans le même dossier.
+
 ## Utiliser cette version
 
 [Installation, parcours et périmètre livré](LIVRAISON_2.0.md)

@@ -8,6 +8,10 @@
 
 L’[atelier Épisodes](docs/LIVRAISON_2.0.md) se lance sous Windows avec `pwsh -NoProfile -ExecutionPolicy Bypass -File .\Start-MediKristal.ps1`. Il ouvre le parcours synthétique sur `http://127.0.0.1:8001/episodes`. Le scénario inclut la saisie, la comparaison des examens, le retour laboratoire simulé et la décision à signer.
 
+## Parcours unifié
+
+Consulter [la livraison technique et le démarrage Windows](docs/LIVRAISON_UNIFIEE.md).
+
 ## Start here
 
 - [Developer-agent instructions](AGENTS.md)

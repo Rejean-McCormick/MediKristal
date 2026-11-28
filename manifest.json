@@ -1,7 +1,7 @@
 {
   "format": "medikristal.delivery-manifest/2",
-  "document_version": "2.0",
-  "api_version": "2.0.0",
+  "document_version": "2.2",
+  "api_version": "2.2.0",
   "files": [
     {
       "path": ".dockerignore",
@@ -40,8 +40,8 @@
     },
     {
       "path": "Importer-bases-medicales.bat",
-      "bytes": 353,
-      "sha256": "28a5763bfbcbf4e4d50232989a4058429863795cdc85d719704f31223a9d82b8"
+      "bytes": 342,
+      "sha256": "ee28c1f1e11b9df04a1143ba6876df2b0949e072345577a1fde286170dd051fb"
     },
     {
       "path": "Makefile",
@@ -50,23 +50,28 @@
     },
     {
       "path": "README.md",
-      "bytes": 4125,
-      "sha256": "442961a735b52dc2d313147c4d5c8db2ca22b4e566ca1ca12fa87500451b36d9"
+      "bytes": 4235,
+      "sha256": "fb52d9e291662f10f8c85080d3d2eb49666ac40173a4210a7c932f465eace138"
     },
     {
       "path": "Start-MediKristal.ps1",
-      "bytes": 2677,
-      "sha256": "e9d38a9225ef598bbcafc0e4ed86e9cd376196e6e495ae1912d91e4c1ef4358c"
+      "bytes": 2765,
+      "sha256": "287ca97dff788c6717b0827ae023cbf26fed453a4a0d4af151c725fc487bc4cc"
     },
     {
       "path": "Telecharger-bases-medicales.bat",
-      "bytes": 211,
-      "sha256": "a6ea97e36b570f6c11cf17c50dc5defd4646886561ea5638852ad87eda78af70"
+      "bytes": 202,
+      "sha256": "ad1e8ef83b1232dfbb26d60979735316bd2066d7b7d865e94d53254c3d3a1e99"
     },
     {
       "path": "VALIDATION.md",
-      "bytes": 9459,
-      "sha256": "3f6368649553b15e2d7382d8073a696bc63881f433f983e014e8c4f2325e215f"
+      "bytes": 9644,
+      "sha256": "9993ff3c699e1855de0dddda24fc7d9325d9479ddd5772933280d5d5911b1fb2"
+    },
+    {
+      "path": "ZmartZnap.pyw",
+      "bytes": 22889,
+      "sha256": "70775b94ff616ed9efdb3d6b989639fa3cd22a250f1389fec485791d161df1ea"
     },
     {
       "path": "backend/Dockerfile",
@@ -130,23 +135,38 @@
     },
     {
       "path": "backend/medikristal/_assets/frontend/episode.html",
-      "bytes": 998,
-      "sha256": "dde7659be4bcad7f48d513c74490e1ef19e26e5d457104a67a8c5770fd4a6e92"
+      "bytes": 1046,
+      "sha256": "814ca76b9b0e2cb2bf2705ed1b3e5d98d41189efa5d44a8cd7925327c0660fb4"
     },
     {
       "path": "backend/medikristal/_assets/frontend/episodes.css",
-      "bytes": 2735,
-      "sha256": "60683fa5a040acb75ba6393fdd737f67fd28491b61fca79d4052dd345f2f1794"
+      "bytes": 3114,
+      "sha256": "7282de28e80f07bcd7712f914f3229f1cd2f80e2b711a7860a31c403ae5b2e74"
     },
     {
       "path": "backend/medikristal/_assets/frontend/episodes.js",
-      "bytes": 17235,
-      "sha256": "bec33644911f238d7dc2dd258e554ac7dd52074a441a045fb68230c8fe756f00"
+      "bytes": 19624,
+      "sha256": "87e9a3cde286b2cde1b30cede08f7a3dfa6cd021e3e5c99e035a35bee873f2c0"
     },
     {
       "path": "backend/medikristal/_assets/frontend/index.html",
       "bytes": 8987,
       "sha256": "d7a3a6beb4bf729d34ba4e1e6611b4b4698ed07cd83fe70f37e39ab3b65d542c"
+    },
+    {
+      "path": "backend/medikristal/_assets/frontend/intake-catalog.json",
+      "bytes": 15092,
+      "sha256": "fae4635e0e71124541ab359349b3fd2c9668eedfa5840611b8cf8aaeb41ab3a0"
+    },
+    {
+      "path": "backend/medikristal/_assets/frontend/intake.html",
+      "bytes": 1632,
+      "sha256": "404587159ac9d6929ba7029fb2b0debb2e986a42c8a123f833515ee9827836b5"
+    },
+    {
+      "path": "backend/medikristal/_assets/frontend/intake.js",
+      "bytes": 13486,
+      "sha256": "d3d844c82e159cb3924125b8fcefecdab83543581085c0e25f27d94543337593"
     },
     {
       "path": "backend/medikristal/_assets/frontend/styles.css",
@@ -165,8 +185,8 @@
     },
     {
       "path": "backend/medikristal/app.py",
-      "bytes": 4445,
-      "sha256": "9c3862c89b7b51fe8c591654a3db8835990862dce8f3bb0a96e308b37c2379d8"
+      "bytes": 4632,
+      "sha256": "82b2a40b008ab93d2fc6fcdc9d2d75c8453f012e0be2aff997080cd913fb7543"
     },
     {
       "path": "backend/medikristal/config.py",
@@ -190,13 +210,18 @@
     },
     {
       "path": "backend/medikristal/episode_rules.py",
-      "bytes": 7268,
-      "sha256": "95328ecebb726c49029184a41d1f4906ee65ce1bfc0427ee130974bca3cea5e4"
+      "bytes": 8146,
+      "sha256": "87c74e5b2bdfa0b5aea3dc05d64ed6c58133a2828dd89c59452c57e692865785"
+    },
+    {
+      "path": "backend/medikristal/episode_tasks.py",
+      "bytes": 1480,
+      "sha256": "6eeb47314674e076e4fc435a13b1ff4d0014301e4875f15f332e219287bcdacd"
     },
     {
       "path": "backend/medikristal/episodes.py",
-      "bytes": 25007,
-      "sha256": "0a89226c2a5f798eaff2b7938db9f01f858bd8ef1c0acb7b4381373b0d62777b"
+      "bytes": 27973,
+      "sha256": "44edb625bbb4c12a54e1649fcc68d4115672fbffc6f5bcf60dae510aad603b30"
     },
     {
       "path": "backend/medikristal/errors.py",
@@ -207,6 +232,11 @@
       "path": "backend/medikristal/importers.py",
       "bytes": 7361,
       "sha256": "4db818b5276d26dc22a2e53ac9381ecbe94c2cbd59b0c606bd72d6cdfcb9034d"
+    },
+    {
+      "path": "backend/medikristal/intake.py",
+      "bytes": 14944,
+      "sha256": "304c1a9e159b704c131ba950d83ee85f9832523d3c15765648ac732d580bce03"
     },
     {
       "path": "backend/medikristal/planning.py",
@@ -225,8 +255,8 @@
     },
     {
       "path": "backend/medikristal/store.py",
-      "bytes": 14913,
-      "sha256": "796e6fc3bd177476e798a8005451a04ac5ab4e80124ab95cb2855d4552792f2b"
+      "bytes": 15002,
+      "sha256": "bc86fb06d8a10e9ddf2ee46b83aa85fd7b82dccd21787a683b8344620c62f226"
     },
     {
       "path": "backend/medikristal/synthetic.py",
@@ -245,13 +275,13 @@
     },
     {
       "path": "backend/medikristal/worker.py",
-      "bytes": 5164,
-      "sha256": "53a0fab36deda95e1c290b14d18f46bb9869de95e8e332c214c3c0ad11ee178c"
+      "bytes": 5369,
+      "sha256": "48c957cac18a935d7f8b51c78ba3cf873ff1c12a7939260bd5847d59667715d4"
     },
     {
       "path": "backend/pyproject.toml",
       "bytes": 591,
-      "sha256": "99fcb249683389c28d21fbd798a0a5428ca9e1798f4f172f0e4699c45ff36cf3"
+      "sha256": "38e1dc6dad2c3e53a5b52e846938f1e9c320ecc63004d871e031b0ca4a8d2bed"
     },
     {
       "path": "backend/requirements.lock",
@@ -267,6 +297,11 @@
       "path": "contracts/domain.schema.json",
       "bytes": 108102,
       "sha256": "60d64bcc2de17cf2b2b67968b11cc806500140a2da69e010c93aa78ad341a005"
+    },
+    {
+      "path": "contracts/episode-de-soins-v2.schema.json",
+      "bytes": 2707,
+      "sha256": "b1dcfda27e559cd1642a49fda3d79ee05d99bff69c124f44efcc247231d67e6b"
     },
     {
       "path": "contracts/openapi.json",
@@ -455,8 +490,8 @@
     },
     {
       "path": "docs/BACKLOG_SYSTEME_FINAL.md",
-      "bytes": 9625,
-      "sha256": "9bbea4aec4d6d59d998f5d1fa657a5d1b46c5a293fe3786771ce6d4f796f6550"
+      "bytes": 9831,
+      "sha256": "1c024c6f1db6b6d26e7d47e2e0ab7f893a39556f13efc53a913427c31a4ce5d8"
     },
     {
       "path": "docs/DEMARRAGE_IA.md",
@@ -489,6 +524,11 @@
       "sha256": "a65c281baf16a9f11b44b98f74a1b333799444b11305271907e9f45f9410b3bb"
     },
     {
+      "path": "docs/LIVRAISON_UNIFIEE.md",
+      "bytes": 5245,
+      "sha256": "dce114d473aba2117f542c0750f235cc36aa688c671244775ed1951ca2bb9e71"
+    },
+    {
       "path": "docs/PATTERNS_ARCHITECTURE.md",
       "bytes": 4413,
       "sha256": "894ab79aae7110ec41d70cfe83e42693cbc6d65086061cebf1038b0246424b5c"
@@ -500,8 +540,8 @@
     },
     {
       "path": "docs/README.md",
-      "bytes": 5289,
-      "sha256": "77c737c9df62e9148d7f5156b0f0a963f4d415166ccd31519edc9d5c1aea9ee6"
+      "bytes": 5458,
+      "sha256": "148b9ee5d49bde251a5f74d2cbff5df27ae1ef5e4802a6b9ee1cfb41894eb9fa"
     },
     {
       "path": "docs/SYSTEME_FINAL.md",
@@ -600,23 +640,38 @@
     },
     {
       "path": "frontend/episode.html",
-      "bytes": 998,
-      "sha256": "dde7659be4bcad7f48d513c74490e1ef19e26e5d457104a67a8c5770fd4a6e92"
+      "bytes": 1046,
+      "sha256": "814ca76b9b0e2cb2bf2705ed1b3e5d98d41189efa5d44a8cd7925327c0660fb4"
     },
     {
       "path": "frontend/episodes.css",
-      "bytes": 2735,
-      "sha256": "60683fa5a040acb75ba6393fdd737f67fd28491b61fca79d4052dd345f2f1794"
+      "bytes": 3114,
+      "sha256": "7282de28e80f07bcd7712f914f3229f1cd2f80e2b711a7860a31c403ae5b2e74"
     },
     {
       "path": "frontend/episodes.js",
-      "bytes": 17235,
-      "sha256": "bec33644911f238d7dc2dd258e554ac7dd52074a441a045fb68230c8fe756f00"
+      "bytes": 19624,
+      "sha256": "87e9a3cde286b2cde1b30cede08f7a3dfa6cd021e3e5c99e035a35bee873f2c0"
     },
     {
       "path": "frontend/index.html",
       "bytes": 8987,
       "sha256": "d7a3a6beb4bf729d34ba4e1e6611b4b4698ed07cd83fe70f37e39ab3b65d542c"
+    },
+    {
+      "path": "frontend/intake-catalog.json",
+      "bytes": 15092,
+      "sha256": "fae4635e0e71124541ab359349b3fd2c9668eedfa5840611b8cf8aaeb41ab3a0"
+    },
+    {
+      "path": "frontend/intake.html",
+      "bytes": 1632,
+      "sha256": "404587159ac9d6929ba7029fb2b0debb2e986a42c8a123f833515ee9827836b5"
+    },
+    {
+      "path": "frontend/intake.js",
+      "bytes": 13486,
+      "sha256": "d3d844c82e159cb3924125b8fcefecdab83543581085c0e25f27d94543337593"
     },
     {
       "path": "frontend/styles.css",
@@ -626,7 +681,7 @@
     {
       "path": "sbom.cdx.json",
       "bytes": 3762,
-      "sha256": "eaa61580ab3e581dfdf4aa4ef8af955986d461b180ca4993586871c506e05501"
+      "sha256": "7d67522d5e742ae1b136d21a4552d5181c9a0045893d388f3ed76cf8636d1435"
     },
     {
       "path": "scripts/download_medical_sources.py",
@@ -739,6 +794,11 @@
       "sha256": "38f4dbe388db12eed8494c49fadf18d9a4e01838968db125a0003f1bd9d9eb30"
     },
     {
+      "path": "tests/test_unified_episode.py",
+      "bytes": 7300,
+      "sha256": "e57bddc22d96aa4944cf05d83330aabd37bd7fac10a41dc6f43267557debe3ce"
+    },
+    {
       "path": "tools/build_contracts.py",
       "bytes": 31869,
       "sha256": "1ff67862d016f70a87adb83b5ab98b2c02f9507f249152e1efd73e415d76dfd7"
@@ -746,12 +806,12 @@
     {
       "path": "tools/build_manifest.py",
       "bytes": 1708,
-      "sha256": "fe1b096f9fd6c134d572f47f795ff2e62653ac3da27944032d643ff643b9fbdb"
+      "sha256": "f2abbb2ae1ebeb0e2a0c0feff4c7e3540a03252f597d123ac23173d1258c1708"
     },
     {
       "path": "tools/build_sbom.py",
       "bytes": 4782,
-      "sha256": "dccbb7adefc790689f1240709475e3890751e820049db630bbd0d7f410d5f556"
+      "sha256": "eb02304b4c220a435ac4c0207bdad9d357f506aa9117ca1dda95f96cc73303da"
     },
     {
       "path": "tools/check_delivery_integrity.py",
@@ -765,18 +825,18 @@
     },
     {
       "path": "tools/sync_runtime_assets.py",
-      "bytes": 860,
-      "sha256": "31f4c90edb12d60fc5f28b840567d16c6b73d6c20489375828fb07142f0c6384"
+      "bytes": 928,
+      "sha256": "f24606f920d89609f832d4b5692bdde8b76af74001a28e60c816e3599d56a518"
     },
     {
       "path": "tools/validate_reference.py",
-      "bytes": 12321,
-      "sha256": "7f9850f154adf9563e010ab553657191a0010845f5ec5d28cd33c9ef9d161928"
+      "bytes": 12502,
+      "sha256": "183d627f5eddfb021b24529161b72ba936e916e8339b5af26492ea76b5662605"
     },
     {
       "path": "validation-report.json",
-      "bytes": 21401,
-      "sha256": "ead44080d43f53b3bb6ab4ebe08efb7733333aa2c59af7cd9b84f58b2758d5ae"
+      "bytes": 21763,
+      "sha256": "37a7b3c5371e1190fc4fdb13e29c2364a1b5b4fe9b5adfcc494c6424c3e7c5a6"
     }
   ]
 }

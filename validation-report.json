@@ -12,12 +12,22 @@
       "detail": ""
     },
     {
+      "name": "json:frontend/intake-catalog.json",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
       "name": "json:contracts/openapi.json",
       "status": "PASS",
       "detail": ""
     },
     {
       "name": "json:contracts/traceability.json",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "json:contracts/episode-de-soins-v2.schema.json",
       "status": "PASS",
       "detail": ""
     },
@@ -88,6 +98,11 @@
     },
     {
       "name": "json:examples/index.json",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "json:backend/medikristal/_assets/frontend/intake-catalog.json",
       "status": "PASS",
       "detail": ""
     },
@@ -1043,7 +1058,7 @@
     }
   ],
   "counts": {
-    "pass": 208,
+    "pass": 211,
     "fail": 0,
     "schemas": 107,
     "operations": 80,

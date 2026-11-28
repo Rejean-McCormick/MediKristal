@@ -17,7 +17,7 @@ ROOT=Path(__file__).resolve().parents[1]
 # part of the canonical contract/reference source. They must not inflate
 # documentary counts when a diagnostic campaign runs in the checkout.
 EXCLUDED_GENERATED_PARTS = {
-    '.git', '.levelupdiag', 'levelupdiag_zip_runs', '.pytest_cache',
+    '.local', '.git', '.levelupdiag', 'levelupdiag_zip_runs', '.pytest_cache',
     '__pycache__', '.venv', 'venv', 'build', 'dist', '.mypy_cache',
 }
 
@@ -142,11 +142,18 @@ check('synthetic posterior positive',abs(positive-loaded['Evaluation']['hypothes
 check('synthetic posterior negative',abs(negative-0.024096385542168676)<1e-12)
 check('synthetic namespace',all(c.get('system')=='urn:medikristal:synthetic' for v in loaded.values() for c in walk(v) if 'system' in c and 'code' in c))
 
+def read_markdown(path):
+    try:
+        return path.read_text(encoding="utf-8-sig")
+    except UnicodeDecodeError:
+        return path.read_text(encoding="cp1252")
+
+
 bad_links=[]
 for file in ROOT.rglob('*.md'):
     if not in_reference_scope(file):
         continue
-    for target in re.findall(r'\]\(([^)]+)\)',file.read_text()):
+    for target in re.findall(r'\]\(([^)]+)\)',read_markdown(file)):
         if '://' in target or target.startswith(('#','mailto:')):continue
         dest=target.split('#')[0]
         if dest and not (file.parent/dest).exists():bad_links.append(str(file.relative_to(ROOT))+':'+target)
